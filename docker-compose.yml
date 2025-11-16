@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: mini_compete_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mini_compete
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    container_name: mini_compete_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./apps/backend
+    container_name: mini_compete_backend
+    restart: always
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "3001:3001"
+
+  frontend:
+    build: ./apps/frontend
+    container_name: mini_compete_frontend
+    restart: always
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

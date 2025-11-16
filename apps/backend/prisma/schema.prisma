@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PARTICIPANT
+  ORGANIZER
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      UserRole
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  competitions   Competition[] @relation("OrganizerCompetitions")
+  registrations  Registration[]
+  mailbox        MailBox[]
+}
+
+model Competition {
+  id           Int            @id @default(autoincrement())
+  title        String
+  description  String
+  tags         String[]
+  capacity     Int
+  regDeadline  DateTime
+  startTime    DateTime
+  createdById  Int
+  createdBy    User           @relation("OrganizerCompetitions", fields: [createdById], references: [id])
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  registrations Registration[]
+}
+
+model Registration {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  competitionId  Int
+  createdAt      DateTime  @default(now())
+
+  user        User        @relation(fields: [userId], references: [id])
+  competition Competition  @relation(fields: [competitionId], references: [id])
+
+  @@unique([userId, competitionId])
+}
+
+model MailBox {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  to        String
+  subject   String
+  body      String
+  sentAt    DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+}
